@@ -16,20 +16,9 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-      - id: version
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          changed=$(git diff --diff-filter=M --name-only "$BEFORE" HEAD -- VERSION)
-          echo "modified=$changed" >> "$GITHUB_OUTPUT"
-      - if: steps.version.outputs.modified == 'VERSION'
-        uses: r7kamura/version-release@v0.2.0
-      - if: steps.version.outputs.modified == 'VERSION'
-        uses: ruby/setup-ruby@v1.336.0
+      - uses: r7kamura/version-release@v0.2.0
+      - uses: ruby/setup-ruby@v1.336.0
         with:
           bundler-cache: true
           ruby-version: ruby
-      - if: steps.version.outputs.modified == 'VERSION'
-        uses: rubygems/release-gem@v1.5.0
+      - uses: rubygems/release-gem@v1.5.0
