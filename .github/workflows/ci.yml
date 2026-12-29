@@ -1,29 +1,17 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches:
       - main
-  pull_request:
 
 jobs:
-  rubocop:
-    runs-on: ubuntu-latest
-    env:
-      BUNDLE_ONLY: default:rubocop
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/rubocop_cache
-          key: rubocop-v1-${{ hashFiles('.rubocop.yml', '.rubocop_todo.yml', 'Gemfile.lock') }}
-      - uses: ruby/setup-ruby@v1.336.0
-        with:
-          bundler-cache: true
-          ruby-version: 3
-      - run: bundle exec rubocop --format github --format progress
   rspec:
     name: rspec ruby ${{ matrix.ruby }}
+    env:
+      BUNDLE_ONLY: default:test
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -31,13 +19,22 @@ jobs:
           - '3.3'
           - '3.4'
           - '4.0'
-    runs-on: ubuntu-latest
-    env:
-      BUNDLE_ONLY: default:test
     steps:
     - uses: actions/checkout@v7.0.1
     - uses: ruby/setup-ruby@v1.336.0
       with:
-        bundler-cache: true
         ruby-version: ${{ matrix.ruby }}
+        bundler-cache: true
     - run: bundle exec rspec
+
+  rubocop:
+    env:
+      BUNDLE_ONLY: default:rubocop
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - uses: ruby/setup-ruby@v1.336.0
+      with:
+        ruby-version: ruby
+        bundler-cache: true
+    - run: bundle exec rubocop --format github --format progress
