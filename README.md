@@ -52,6 +52,7 @@ Note that all cops are `Enabled: false` by default.
 - [Sevencop/RSpecPendingOnlyExampleGroup](lib/rubocop/cop/sevencop/rspec_pending_only_example_group.rb)
 - [Sevencop/RSpecRailsHaveHttpStatus](lib/rubocop/cop/sevencop/rspec_rails_have_http_status.rb)
 - [Sevencop/RSpecRailsStatusCodeCheckBySubject](lib/rubocop/cop/sevencop/rspec_rails_status_code_check_by_subject.rb)
+- [Sevencop/RSpecRequestDescriber](lib/rubocop/cop/sevencop/rspec_request_describer.rb)
 
 ## Notes
 

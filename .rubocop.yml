@@ -46,6 +46,7 @@ RSpec/SpecFilePathFormat:
     RSpecPendingOnlyExampleGroup: rspec_pending_only_example_group
     RSpecRailsHaveHttpStatus: rspec_rails_have_http_status
     RSpecRailsStatusCodeCheckBySubject: rspec_rails_status_code_check_by_subject
+    RSpecRequestDescriber: rspec_request_describer
 
 Sevencop/AutoloadOrdered:
   Enabled: true
