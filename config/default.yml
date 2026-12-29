@@ -185,3 +185,11 @@ Sevencop/RSpecRailsStatusCodeCheckBySubject:
     - "**/spec/controllers/**/*.rb"
     - "**/spec/requests/**/*.rb"
   Safe: false
+
+Sevencop/RSpecRequestDescriber:
+  Description: |
+    Use rspec-request_describer to send requests with `subject`.
+  Enabled: false
+  Include:
+    - "**/spec/requests/**/*.rb"
+  Safe: false
