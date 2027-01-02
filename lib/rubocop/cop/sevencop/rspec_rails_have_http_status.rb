@@ -3,7 +3,13 @@
 module RuboCop
   module Cop
     module Sevencop
-      # Always check status code with `have_http_status`.
+      # Check the HTTP response status in each example.
+      #
+      # By default, `have_http_status` and `redirect_to` count as status checks.
+      # Use `AdditionalStatusCheckMethods` to list helpers that take the expected
+      # status as their first argument. Call them without an explicit receiver.
+      # The first argument must be positional and cannot be a literal `nil`,
+      # a hash, or a splat. The cop does not evaluate expressions at runtime.
       #
       # @example
       #   # bad
@@ -21,6 +27,17 @@ module RuboCop
       #   it 'creates a new post' do
       #     expect { subject }.to change(Post, :count).by(1)
       #     expect(response).to redirect_to(posts_path)
+      #   end
+      #
+      # @example AdditionalStatusCheckMethods: [assert_response_schema_confirm]
+      #   # bad
+      #   it do
+      #     assert_response_schema_confirm
+      #   end
+      #
+      #   # good
+      #   it do
+      #     assert_response_schema_confirm(200)
       #   end
       class RSpecRailsHaveHttpStatus < Base
         MSG = 'Always check status code with `have_http_status`.'
@@ -58,8 +75,15 @@ module RuboCop
         #   @param [RuboCop::AST::BlockNode] node
         #   @return [Boolean]
         def_node_search :including_status_check_method?, <<~PATTERN
-          (send nil? STATUS_CHECK_METHOD_NAMES ...)
+          {
+            (send nil? STATUS_CHECK_METHOD_NAMES ...)
+            (send nil? #additional_status_check_method? !{nil hash kwargs splat block_pass forwarded_args} ...)
+          }
         PATTERN
+
+        def additional_status_check_method?(method_name)
+          cop_config.fetch('AdditionalStatusCheckMethods', []).include?(method_name.to_s)
+        end
       end
     end
   end

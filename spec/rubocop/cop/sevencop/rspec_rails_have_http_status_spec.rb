@@ -33,4 +33,69 @@ RSpec.describe RuboCop::Cop::Sevencop::RSpecRailsHaveHttpStatus, :config do
       RUBY
     end
   end
+
+  context 'without AdditionalStatusCheckMethods' do
+    it 'registers an offense for `assert_response_schema_confirm(200)`' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          assert_response_schema_confirm(200)
+        end
+      RUBY
+    end
+  end
+
+  context 'with AdditionalStatusCheckMethods' do
+    let(:cop_config) do
+      { 'AdditionalStatusCheckMethods' => %w[assert_response_schema_confirm check_status] }
+    end
+
+    it 'accepts each configured method with a status argument' do
+      expect_no_offenses(<<~RUBY)
+        it do
+          assert_response_schema_confirm(200)
+        end
+
+        it do
+          check_status(expected_status, response)
+        end
+      RUBY
+    end
+
+    it 'registers an offense for `assert_response_schema_confirm`' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          assert_response_schema_confirm
+        end
+      RUBY
+    end
+
+    it 'registers an offense for `assert_response_schema_confirm(nil)`' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          assert_response_schema_confirm(nil)
+        end
+      RUBY
+    end
+
+    it 'registers an offense for `check_status(response: response)`' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          check_status(response: response)
+        end
+      RUBY
+    end
+
+    it 'registers an offense for `client.check_status(200)`' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          client.check_status(200)
+        end
+      RUBY
+    end
+  end
 end

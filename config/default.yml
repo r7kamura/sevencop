@@ -171,7 +171,8 @@ Sevencop/RSpecPendingOnlyExampleGroup:
 
 Sevencop/RSpecRailsHaveHttpStatus:
   Description: |
-    Always check status code with `have_http_status`.
+    Check the HTTP response status in each example.
+  AdditionalStatusCheckMethods: []
   Enabled: false
   Include:
     - "**/spec/controllers/**/*.rb"
