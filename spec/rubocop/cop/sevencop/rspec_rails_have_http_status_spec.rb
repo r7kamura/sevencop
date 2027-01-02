@@ -45,7 +45,28 @@ RSpec.describe RuboCop::Cop::Sevencop::RSpecRailsHaveHttpStatus, :config do
     end
   end
 
+  context 'with a single method name as a string' do
+    let(:cop_config) do
+      { 'AdditionalStatusCheckMethods' => 'check_status' }
+    end
+
+    it 'registers an offense only for the partial method name' do
+      expect_offense(<<~RUBY)
+        it do
+          check_status(200)
+        end
+
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          status(200)
+        end
+      RUBY
+    end
+  end
+
   context 'with AdditionalStatusCheckMethods' do
+    include_context 'ruby 3.3'
+
     let(:cop_config) do
       { 'AdditionalStatusCheckMethods' => %w[assert_response_schema_confirm check_status] }
     end
@@ -76,6 +97,26 @@ RSpec.describe RuboCop::Cop::Sevencop::RSpecRailsHaveHttpStatus, :config do
         it do
         ^^^^^ Always check status code with `have_http_status`.
           assert_response_schema_confirm(nil)
+        end
+      RUBY
+    end
+
+    it 'registers an offense for a parenthesized nil' do
+      expect_offense(<<~RUBY)
+        it do
+        ^^^^^ Always check status code with `have_http_status`.
+          assert_response_schema_confirm((nil))
+        end
+      RUBY
+    end
+
+    it 'registers an offense for anonymous positional argument forwarding' do
+      expect_offense(<<~RUBY)
+        def test(*)
+          it do
+          ^^^^^ Always check status code with `have_http_status`.
+            check_status(*)
+          end
         end
       RUBY
     end

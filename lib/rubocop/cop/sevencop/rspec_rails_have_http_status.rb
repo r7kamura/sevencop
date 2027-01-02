@@ -77,12 +77,22 @@ module RuboCop
         def_node_search :including_status_check_method?, <<~PATTERN
           {
             (send nil? STATUS_CHECK_METHOD_NAMES ...)
-            (send nil? #additional_status_check_method? !{nil hash kwargs splat block_pass forwarded_args} ...)
+            (send nil? #additional_status_check_method? !#invalid_status_argument? ...)
+          }
+        PATTERN
+
+        # @!method invalid_status_argument?(node)
+        #   @param [RuboCop::AST::Node] node
+        #   @return [Boolean]
+        def_node_matcher :invalid_status_argument?, <<~PATTERN
+          {
+            block_pass forwarded_args forwarded_restarg hash kwargs nil splat
+            (begin #invalid_status_argument?)
           }
         PATTERN
 
         def additional_status_check_method?(method_name)
-          cop_config.fetch('AdditionalStatusCheckMethods', []).include?(method_name.to_s)
+          Array(cop_config['AdditionalStatusCheckMethods']).include?(method_name.to_s)
         end
       end
     end
